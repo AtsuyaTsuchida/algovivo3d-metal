@@ -56,6 +56,7 @@ $B --self-test                                  # mesh, gradients, trajectories 
 $B --ui-shot shots/ui.png                       # drives every panel control, grabs, renders window
 $B --shot 30:shots/settle.png,180:shots/walk.png --gait evolved
 $B --bench --gait sprint
+$B --video video/algovivo3d-4k.mp4                # every gait in turn, 3840x2160 60 fps H.264 (--fps --seconds --gaits)
 tools/make-reference.sh                         # regenerate the JS reference (needs algovivo3d cloned next to this folder)
 ```
 

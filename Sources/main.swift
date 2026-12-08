@@ -14,6 +14,8 @@ Algovivo3D [options]
   --width W --height H      size of --shot images in pixels (default 1600x1000)
   --yaw Y --pitch P --distance D   camera for --shot
   --no-xray --no-muscles --no-mesh
+  --video PATH              headless video of every gait in turn (default 3840x2160, 60 fps, H.264)
+  --fps N --seconds S --gaits a,b,...   frame rate, seconds per gait, which gaits for --video
 """
 
 func fail(_ s: String) -> Never {
@@ -25,6 +27,9 @@ var argv = Array(CommandLine.arguments.dropFirst())
 var gaitIndex = 0
 var shots: [(Int, String)] = []
 var uiShot: String? = nil
+var video: VideoOptions? = nil
+var videoOpts = VideoOptions()
+var sizeGiven = false
 var bench: Int? = nil
 var width = 1600, height = 1000
 var camera = OrbitCamera()
@@ -56,8 +61,16 @@ while i < argv.count {
     case "--ui-shot": uiShot = value()
     case "--bench":
         if i + 1 < argv.count, let v = Int(argv[i + 1]) { bench = v; i += 1 } else { bench = 600 }
-    case "--width": width = Int(number(value()))
-    case "--height": height = Int(number(value()))
+    case "--width": width = Int(number(value())); sizeGiven = true
+    case "--height": height = Int(number(value())); sizeGiven = true
+    case "--video": videoOpts.path = value(); video = videoOpts
+    case "--fps": videoOpts.fps = Int(number(value()))
+    case "--seconds": videoOpts.secondsPerGait = number(value())
+    case "--gaits":
+        videoOpts.gaitOrder = value().split(separator: ",").map { n in
+            guard let g = gaits.firstIndex(where: { $0.name == n }) else { fail("unknown gait \(n)") }
+            return g
+        }
     case "--yaw": camera.yaw = number(value())
     case "--pitch": camera.pitch = number(value())
     case "--distance": camera.distance = number(value())
@@ -85,6 +98,14 @@ if let steps = bench {
 }
 
 guard let device = MTLCreateSystemDefaultDevice() else { fail("no Metal device") }
+
+if video != nil {
+    var o = videoOpts
+    if sizeGiven { o.width = width; o.height = height }
+    do { try renderVideo(device: device, options: o, camera: camera, xray: xray, muscles: muscles, mesh: mesh) }
+    catch { fail("\(error)") }
+    exit(0)
+}
 
 if !shots.isEmpty {
     do {

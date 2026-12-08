@@ -73,7 +73,7 @@ struct FloorOut {
 vertex FloorOut floor_vs(uint vid [[vertex_id]], constant Uniforms &u [[buffer(0)]]) {
     const float2 quad[6] = { {-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1} };
     FloorOut o;
-    o.xz = quad[vid] * u.extent;
+    o.xz = quad[vid] * u.extent + u.eye.xz;   // follows the camera, so the floor never ends
     o.position = u.viewProj * float4(o.xz.x, 0.0, o.xz.y, 1.0);
     return o;
 }
